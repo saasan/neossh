@@ -30,6 +30,7 @@ neossh [command] [flags]
 | `--tunnel <alias>` | | Generate SSH port forwarding command templates and view saved profiles | `""` |
 | `--forward <alias>` | | Alias for `--tunnel` | `""` |
 | `--pre-connect <cmd>` | | Run local hook command before SSH connect (supports `%h`, `%p`, `%r`, `%n`) | `""` |
+| `--session-log <dir>` | | Record interactive SSH sessions (terminal output) to `<dir>/<alias>_<timestamp>.log`. Not supported on Windows | `""` (off) |
 | `--default-key <path>` | | Get or set default SSH identity key prefilled for new server entries | `""` |
 | `--password <pwd>` | `-P` | Password for automated `sshpass` authentication | `""` |
 | `--ping-watch` | | Enable periodic background ping watch mode | `false` |
@@ -111,6 +112,7 @@ See [[Shell Autocompletion|Shell-Completion]] for installation instructions.
 | `NEOSSH_DEFAULT_KEY` | Default SSH private key path for new host entries. |
 | `NEOSSH_SNIPPETS_FILE` | Path to custom command snippets JSON library (default: `~/.config/neossh/snippets.json`). |
 | `NEOSSH_PASSWORD` | Password for automated `sshpass` connection. |
+| `NEOSSH_SESSION_LOG_DIR` | Directory where interactive SSH sessions are recorded (same as `--session-log`). |
 | `SSHPASS` | Standard fallback password variable for `sshpass`. |
 | `XDG_CONFIG_HOME` | Overrides base configuration directory (default: `~/.config`). |
 | `XDG_STATE_HOME` | Overrides base state/metadata directory. |

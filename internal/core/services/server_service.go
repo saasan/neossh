@@ -923,9 +923,12 @@ func (s *serverService) SSH(alias string) error {
 		return err
 	}
 	stderrBuf := newLimitedBuffer(2048)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = io.MultiWriter(os.Stderr, stderrBuf)
+	closeLog, err := s.attachSessionIO(alias, cmd, stderrBuf, true)
+	if err != nil {
+		s.logger.Errorw("session log setup failed", "alias", alias, "error", err)
+		return err
+	}
+	defer closeLog()
 	if err := cmd.Run(); err != nil {
 		if isRemoteDisconnectError(err, stderrBuf.String()) {
 			s.logger.Infow("ssh session ended by remote", "alias", alias)
@@ -999,9 +1002,13 @@ func (s *serverService) SSHWithArgs(alias string, extraArgs []string) error {
 		return err
 	}
 	stderrBuf := newLimitedBuffer(2048)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = io.MultiWriter(os.Stderr, stderrBuf)
+	// A forward-only session (-N) has no shell to record.
+	closeLog, err := s.attachSessionIO(alias, cmd, stderrBuf, !slices.Contains(extraArgs, "-N"))
+	if err != nil {
+		s.logger.Errorw("session log setup failed", "alias", alias, "error", err)
+		return err
+	}
+	defer closeLog()
 	if err := cmd.Run(); err != nil {
 		if isRemoteDisconnectError(err, stderrBuf.String()) {
 			s.logger.Infow("ssh session ended by remote", "alias", alias)

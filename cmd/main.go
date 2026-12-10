@@ -56,6 +56,7 @@ var (
 	sshfsFlag         string
 	tunnelFlag        string
 	preConnectFlag    string
+	sessionLogFlag    string
 	defaultKeyFlag    string
 	passwordFlag      string
 	pingWatchFlag     bool
@@ -240,6 +241,10 @@ func newRootCmd() *cobra.Command {
 				_ = os.Setenv("NEOSSH_PRE_CONNECT_HOOK", preConnectFlag)
 			}
 
+			if sessionLogFlag != "" {
+				_ = os.Setenv(services.SessionLogDirEnv, sessionLogFlag)
+			}
+
 			if opts.isImportKH {
 				return handleImportKnownHostsFlag(serverService, opts.isReadonly, home, knownHostsFile)
 			}
@@ -335,6 +340,10 @@ func newRootCmd() *cobra.Command {
 	)
 	cmd.PersistentFlags().StringVar(
 		&preConnectFlag, "pre-connect", "", "run local hook command before SSH connect (supports %h, %p, %r, %n)",
+	)
+	cmd.PersistentFlags().StringVar(
+		&sessionLogFlag, "session-log", "",
+		"record interactive SSH sessions to <dir>/<alias>_<timestamp>.log (or via NEOSSH_SESSION_LOG_DIR)",
 	)
 	cmd.PersistentFlags().StringVar(
 		&defaultKeyFlag, "default-key", "", "get or set default SSH identity key for new servers",

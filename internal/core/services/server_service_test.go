@@ -360,6 +360,10 @@ func TestHelperProcess(t *testing.T) {
 				os.Exit(255)
 			case "success":
 				os.Exit(0)
+			case "session-output":
+				_, _ = os.Stdout.WriteString("remote$ uname\nLinux\n")
+				_, _ = os.Stderr.WriteString("Connection to " + alias + " closed.\n")
+				os.Exit(0)
 			case "exec-echo":
 				_, _ = os.Stdout.WriteString("Linux srv1 5.15.0-generic\n")
 				os.Exit(0)
