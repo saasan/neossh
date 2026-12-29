@@ -22,6 +22,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -108,9 +109,45 @@ func createSessionLogFile(dir, alias string, now time.Time) (*os.File, error) {
 	return nil, fmt.Errorf("session log: too many log files named %s in %s", base, dir)
 }
 
+// opensShell reports whether ssh, run with extraArgs for alias, starts a remote session.
+// A forward-only connection (-N, or SessionType none in the ssh config, as is common for
+// LocalForward hosts) has no shell output worth recording.
+func (s *serverService) opensShell(alias string, extraArgs []string) bool {
+	if slices.Contains(extraArgs, "-N") {
+		return false
+	}
+	queryFactory := s.newSSHConfigQuery
+	if queryFactory == nil {
+		queryFactory = func(a string, extra []string) *exec.Cmd {
+			args := append([]string{"-G"}, extra...)
+			args = append(args, "-F", s.serverRepository.GetConfigFile(), a)
+			//nolint:gosec // G204: alias and args are passed to ssh -G to read the effective config
+			return exec.Command("ssh", args...)
+		}
+	}
+	cmd := queryFactory(alias, extraArgs)
+	if cmd == nil {
+		return true
+	}
+	out, err := cmd.Output()
+	if err != nil {
+		// When the effective config cannot be read, record rather than miss a session.
+		s.logger.Warnw("ssh -G failed; recording session anyway", "alias", alias, "error", err)
+		return true
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && strings.EqualFold(fields[0], "sessiontype") {
+			return !strings.EqualFold(fields[1], "none")
+		}
+	}
+	return true
+}
+
 // openSessionLog opens a log file for an interactive session when session logging is enabled.
-// It returns a nil file when logging is disabled or unsupported on this platform.
-func (s *serverService) openSessionLog(alias string) (*os.File, error) {
+// It returns a nil file when logging is disabled, unsupported on this platform, or when the
+// connection opens no remote session.
+func (s *serverService) openSessionLog(alias string, extraArgs []string) (*os.File, error) {
 	dir, err := sessionLogDir()
 	if err != nil || dir == "" {
 		return nil, err
@@ -118,6 +155,10 @@ func (s *serverService) openSessionLog(alias string) (*os.File, error) {
 	if runtime.GOOS == "windows" {
 		// Windows OpenSSH reads the console size from stdout: piping it would break the session.
 		s.logger.Warnw("session logging is not supported on Windows; ignoring", "env", SessionLogDirEnv)
+		return nil, nil
+	}
+	if !s.opensShell(alias, extraArgs) {
+		s.logger.Infow("not recording forward-only ssh connection", "alias", alias)
 		return nil, nil
 	}
 	f, err := createSessionLogFile(dir, alias, time.Now())
@@ -128,18 +169,17 @@ func (s *serverService) openSessionLog(alias string) (*os.File, error) {
 	return f, nil
 }
 
-// attachSessionIO wires the command to the terminal and, when record is true and session
-// logging is enabled, tees its stdout and stderr into a per-session log file.
-// The returned function closes the log.
-func (s *serverService) attachSessionIO(alias string, cmd *exec.Cmd, stderrBuf io.Writer, record bool) (func(), error) {
+// attachSessionIO wires the command to the terminal and, when session logging is enabled,
+// tees its stdout and stderr into a per-session log file. extraArgs are the ssh options the
+// command was built with. The returned function closes the log.
+func (s *serverService) attachSessionIO(
+	alias string, cmd *exec.Cmd, stderrBuf io.Writer, extraArgs []string,
+) (func(), error) {
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = io.MultiWriter(os.Stderr, stderrBuf)
-	if !record {
-		return func() {}, nil
-	}
 
-	logFile, err := s.openSessionLog(alias)
+	logFile, err := s.openSessionLog(alias, extraArgs)
 	if err != nil {
 		return func() {}, err
 	}

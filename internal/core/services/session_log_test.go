@@ -19,6 +19,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -30,6 +31,15 @@ func skipOnWindows(t *testing.T) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("session logging is not supported on Windows")
+	}
+}
+
+// configQuery returns an ssh -G factory whose output is the given helper scenario.
+func configQuery(scenario string) func(string, []string) *exec.Cmd {
+	return func(alias string, _ []string) *exec.Cmd {
+		cmd := helperCommandFactory(scenario)(alias)
+		cmd.Stdout = nil // opensShell reads the output with cmd.Output
+		return cmd
 	}
 }
 
@@ -49,9 +59,10 @@ func TestServerServiceSSH_SessionLogRecordsOutput(t *testing.T) {
 
 	repo := &mockServerRepository{}
 	svc := &serverService{
-		logger:           zap.NewNop().Sugar(),
-		serverRepository: repo,
-		newSSHCommand:    helperCommandFactory("session-output"),
+		logger:            zap.NewNop().Sugar(),
+		serverRepository:  repo,
+		newSSHCommand:     helperCommandFactory("session-output"),
+		newSSHConfigQuery: configQuery("ssh-g-shell"),
 	}
 	if err := svc.SSH("web/prod"); err != nil {
 		t.Fatalf("SSH returned error: %v", err)
@@ -129,6 +140,7 @@ func TestServerServiceSSHWithArgs_SessionLog(t *testing.T) {
 				logger:                zap.NewNop().Sugar(),
 				serverRepository:      &mockServerRepository{},
 				newSSHCommandWithArgs: factory,
+				newSSHConfigQuery:     configQuery("ssh-g-shell"),
 			}
 			if err := svc.SSHWithArgs("example", tt.args); err != nil {
 				t.Fatalf("SSHWithArgs returned error: %v", err)
@@ -137,6 +149,77 @@ func TestServerServiceSSHWithArgs_SessionLog(t *testing.T) {
 				t.Errorf("expected %d log files, got %v", tt.count, logs)
 			}
 		})
+	}
+}
+
+func TestServerServiceSSH_SessionLogFollowsSessionType(t *testing.T) {
+	skipOnWindows(t)
+	tests := []struct {
+		name     string
+		scenario string
+		count    int
+	}{
+		{name: "shell session", scenario: "ssh-g-shell", count: 1},
+		{name: "SessionType none in config", scenario: "ssh-g-none", count: 0},
+		{name: "ssh -G fails", scenario: "ssh-g-fail", count: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Setenv(SessionLogDirEnv, dir)
+			svc := &serverService{
+				logger:            zap.NewNop().Sugar(),
+				serverRepository:  &mockServerRepository{},
+				newSSHCommand:     helperCommandFactory("session-output"),
+				newSSHConfigQuery: configQuery(tt.scenario),
+			}
+			if err := svc.SSH("example"); err != nil {
+				t.Fatalf("SSH returned error: %v", err)
+			}
+			if logs := listLogs(t, dir); len(logs) != tt.count {
+				t.Errorf("expected %d log files, got %v", tt.count, logs)
+			}
+		})
+	}
+}
+
+func TestServerServiceSSH_SessionLogConfigQueryArgs(t *testing.T) {
+	skipOnWindows(t)
+	t.Setenv(SessionLogDirEnv, t.TempDir())
+
+	var gotAlias string
+	var gotArgs []string
+	svc := &serverService{
+		logger:                zap.NewNop().Sugar(),
+		serverRepository:      &mockServerRepository{},
+		newSSHCommandWithArgs: func(alias string, _ []string) *exec.Cmd { return helperCommandFactory("success")(alias) },
+		newSSHConfigQuery: func(alias string, extra []string) *exec.Cmd {
+			gotAlias, gotArgs = alias, extra
+			return configQuery("ssh-g-shell")(alias, extra)
+		},
+	}
+	args := []string{"-L", "8080:localhost:80"}
+	if err := svc.SSHWithArgs("web", args); err != nil {
+		t.Fatalf("SSHWithArgs returned error: %v", err)
+	}
+	if gotAlias != "web" || !slices.Equal(gotArgs, args) {
+		t.Errorf("ssh -G queried with alias %q args %v, want %q %v", gotAlias, gotArgs, "web", args)
+	}
+}
+
+func TestServerServiceSSH_SessionLogDisabledSkipsConfigQuery(t *testing.T) {
+	t.Setenv(SessionLogDirEnv, "")
+	svc := &serverService{
+		logger:           zap.NewNop().Sugar(),
+		serverRepository: &mockServerRepository{},
+		newSSHCommand:    helperCommandFactory("success"),
+		newSSHConfigQuery: func(string, []string) *exec.Cmd {
+			t.Error("ssh -G must not run when session logging is disabled")
+			return nil
+		},
+	}
+	if err := svc.SSH("example"); err != nil {
+		t.Fatalf("SSH returned error: %v", err)
 	}
 }
 
@@ -150,9 +233,10 @@ func TestServerServiceSSH_SessionLogDirError(t *testing.T) {
 
 	repo := &mockServerRepository{}
 	svc := &serverService{
-		logger:           zap.NewNop().Sugar(),
-		serverRepository: repo,
-		newSSHCommand:    helperCommandFactory("session-output"),
+		logger:            zap.NewNop().Sugar(),
+		serverRepository:  repo,
+		newSSHCommand:     helperCommandFactory("session-output"),
+		newSSHConfigQuery: configQuery("ssh-g-shell"),
 	}
 	err := svc.SSH("example")
 	if err == nil || !strings.Contains(err.Error(), "session log") {

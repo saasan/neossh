@@ -360,6 +360,15 @@ func TestHelperProcess(t *testing.T) {
 				os.Exit(255)
 			case "success":
 				os.Exit(0)
+			case "ssh-g-shell":
+				_, _ = os.Stdout.WriteString("host " + alias + "\nsessiontype default\nrequesttty auto\n")
+				os.Exit(0)
+			case "ssh-g-none":
+				_, _ = os.Stdout.WriteString("host " + alias + "\nsessiontype none\nlocalforward 33898 [10.0.0.1]:3389\n")
+				os.Exit(0)
+			case "ssh-g-fail":
+				_, _ = os.Stderr.WriteString("ssh: Could not resolve hostname\n")
+				os.Exit(255)
 			case "session-output":
 				_, _ = os.Stdout.WriteString("remote$ uname\nLinux\n")
 				_, _ = os.Stderr.WriteString("Connection to " + alias + " closed.\n")

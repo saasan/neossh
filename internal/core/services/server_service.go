@@ -63,6 +63,7 @@ type serverService struct {
 	newHookCommand        func(cmdStr string) *exec.Cmd
 	newSSHPassCommand     func(sshpassPath, pwd string, sshCmd *exec.Cmd) *exec.Cmd
 	newChezmoiCommand     func(args ...string) *exec.Cmd
+	newSSHConfigQuery     func(alias string, extraArgs []string) *exec.Cmd
 	lookPath              func(file string) (string, error)
 }
 
@@ -923,7 +924,7 @@ func (s *serverService) SSH(alias string) error {
 		return err
 	}
 	stderrBuf := newLimitedBuffer(2048)
-	closeLog, err := s.attachSessionIO(alias, cmd, stderrBuf, true)
+	closeLog, err := s.attachSessionIO(alias, cmd, stderrBuf, nil)
 	if err != nil {
 		s.logger.Errorw("session log setup failed", "alias", alias, "error", err)
 		return err
@@ -1002,8 +1003,7 @@ func (s *serverService) SSHWithArgs(alias string, extraArgs []string) error {
 		return err
 	}
 	stderrBuf := newLimitedBuffer(2048)
-	// A forward-only session (-N) has no shell to record.
-	closeLog, err := s.attachSessionIO(alias, cmd, stderrBuf, !slices.Contains(extraArgs, "-N"))
+	closeLog, err := s.attachSessionIO(alias, cmd, stderrBuf, extraArgs)
 	if err != nil {
 		s.logger.Errorw("session log setup failed", "alias", alias, "error", err)
 		return err

@@ -40,7 +40,7 @@
 - 🚀 **Dotfiles Synchronization (chezmoi)**: 1-click deployment of personal dotfiles (<kbd>D</kbd>) to remote hosts via streaming tar archive with zero remote dependencies.
 - 🧭 **Companion Tools Onboarding Wizard**: Automated host package manager detection (`brew`, `apt`, `dnf`, `pacman`, `zypper`, `apk`, `winget`, `scoop`, `choco`) and 1-click installation of native companion tools (`chezmoi`, `yazi`, `ssh-copy-id`) on first launch or via `neossh --setup`.
 - 🪝 **Pre-Connect Hooks**: Automated local scripts before connecting (VPN bring-up, Wake-on-LAN, token refresh).
-- 📝 **Session Logging**: Record every interactive SSH session to `<dir>/<alias>_<timestamp>.log` with `--session-log <dir>` or `NEOSSH_SESSION_LOG_DIR` (Linux & macOS).
+- 📝 **Session Logging**: Record every interactive SSH session to `<dir>/<alias>_<timestamp>.log` with `--session-log <dir>` or `NEOSSH_SESSION_LOG_DIR` (Linux & macOS). Forward-only connections (`-N` or `SessionType none`) are not recorded.
 - 🔑 **Secure Password Authentication**: Automated delivery via `sshpass` backed by native OS keyring (Keychain, Secret Service, Credential Manager) or AES-256-GCM local vault.
 - 🎨 **Themes & Internationalization**: Dark, Light, and System themes (<kbd>T</kbd>), with multilingual UI support (English, French, Simplified Chinese).
 
