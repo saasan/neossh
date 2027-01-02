@@ -44,18 +44,23 @@ func (m *mockServerRepo) GetMetadataFile() string                            { r
 func (m *mockServerRepo) DiscoverKnownHosts(path string) ([]domain.Server, domain.ImportResult, error) {
 	return nil, domain.ImportResult{}, nil
 }
+
 func (m *mockServerRepo) ImportKnownHosts(path string) (domain.ImportResult, error) {
 	return domain.ImportResult{}, nil
 }
+
 func (m *mockServerRepo) ListKnownHostRecords(string) ([]domain.KnownHostRecord, error) {
 	return nil, nil
 }
+
 func (m *mockServerRepo) RemoveKnownHost(string, string, int) (string, int, error) {
 	return "", 0, nil
 }
+
 func (m *mockServerRepo) RemoveKnownHostByLine(string, int) (string, error) {
 	return "", nil
 }
+
 func (m *mockServerRepo) ScanAndAddKnownHost(string, string, int) (*domain.KnownHostRecord, error) {
 	return nil, nil
 }

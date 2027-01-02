@@ -197,7 +197,6 @@ func TestCompanionService_InstallCompanionTools_Success(t *testing.T) {
 	err := svc.InstallCompanionTools([]string{"chezmoi", "yazi"}, func(tool domain.CompanionTool, status string, err error) {
 		progressStatus = append(progressStatus, fmt.Sprintf("%s:%s", tool.ID, status))
 	})
-
 	if err != nil {
 		t.Fatalf("InstallCompanionTools returned error: %v", err)
 	}

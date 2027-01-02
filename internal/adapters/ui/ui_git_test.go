@@ -40,36 +40,46 @@ func (m *mockGitServiceForUI) IsGitRepository(path string) bool { return m.isRep
 func (m *mockGitServiceForUI) GetGitRootPath(path string) (string, error) {
 	return m.rootPath, nil
 }
+
 func (m *mockGitServiceForUI) GetPushRemoteURL(repoPath string) (string, string, error) {
 	return m.pushRemote, m.pushURL, nil
 }
+
 func (m *mockGitServiceForUI) ListSSHKeys(sshDir string, serverRepo ports.ServerRepository) ([]domain.SSHKey, error) {
 	return m.keys, nil
 }
+
 func (m *mockGitServiceForUI) ConfigureGitSSHKey(repoPath, keyPath, scope string) error {
 	m.configuredKey = keyPath
 	m.scope = scope
 	return nil
 }
+
 func (m *mockGitServiceForUI) GetCurrentGitSSHConfig(repoPath string) (string, error) {
 	return m.currentConfig, nil
 }
+
 func (m *mockGitServiceForUI) ClearGitSSHConfig(repoPath, scope string) error {
 	m.currentConfig = ""
 	return nil
 }
+
 func (m *mockGitServiceForUI) GetLoadedAgentKeys() ([]string, error) {
 	return []string{}, nil
 }
+
 func (m *mockGitServiceForUI) GetSSHAgentStatus() domain.SSHAgentStatus {
 	return domain.SSHAgentStatus{Available: true, KeyCount: len(m.keys), Type: domain.AgentTypeOpenSSH}
 }
+
 func (m *mockGitServiceForUI) ListAllSSHKeys(serverRepo ports.ServerRepository) ([]domain.SSHKey, error) {
 	return m.keys, nil
 }
+
 func (m *mockGitServiceForUI) ListSSHKeysFromConfig(serverRepo ports.ServerRepository) ([]domain.SSHKey, error) {
 	return m.keys, nil
 }
+
 func (m *mockGitServiceForUI) ListSSHKeysFromAgent() ([]domain.SSHKey, error) {
 	return m.keys, nil
 }
@@ -94,18 +104,23 @@ func (m *mockServerRepoForUI) GetMetadataFile() string                       { r
 func (m *mockServerRepoForUI) DiscoverKnownHosts(_ string) ([]domain.Server, domain.ImportResult, error) {
 	return nil, domain.ImportResult{}, nil
 }
+
 func (m *mockServerRepoForUI) ImportKnownHosts(_ string) (domain.ImportResult, error) {
 	return domain.ImportResult{}, nil
 }
+
 func (m *mockServerRepoForUI) ListKnownHostRecords(_ string) ([]domain.KnownHostRecord, error) {
 	return nil, nil
 }
+
 func (m *mockServerRepoForUI) RemoveKnownHost(_, _ string, _ int) (string, int, error) {
 	return "", 0, nil
 }
+
 func (m *mockServerRepoForUI) RemoveKnownHostByLine(_ string, _ int) (string, error) {
 	return "", nil
 }
+
 func (m *mockServerRepoForUI) ScanAndAddKnownHost(_, _ string, _ int) (*domain.KnownHostRecord, error) {
 	return nil, nil
 }

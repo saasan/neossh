@@ -99,7 +99,6 @@ func writeSFTPTestFile(t *testing.T, dir, content string) {
 
 func assertSFTPTestFile(t *testing.T, dir, want string) {
 	t.Helper()
-	//nolint:gosec // G304: path is inside a test temp dir
 	got, err := os.ReadFile(filepath.Join(dir, "data.txt"))
 	if err != nil {
 		t.Fatalf("failed to read destination file: %v", err)
