@@ -16,6 +16,7 @@ package ui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/WhiteRoseLK/neossh/internal/core/domain"
@@ -465,6 +466,13 @@ func (sl *ServerList) showGroupContextMenu(groupName string) {
 	if sl.onGroupAction != nil {
 		sl.onGroupAction(groupName, "menu")
 	}
+}
+
+// SelectFirstServer selects the topmost server, skipping group headers.
+// The top row is selected when every group is collapsed.
+func (sl *ServerList) SelectFirstServer() {
+	first := slices.IndexFunc(sl.displayedItems, func(s *domain.Server) bool { return s != nil })
+	sl.List.SetCurrentItem(max(first, 0))
 }
 
 func (sl *ServerList) selectNext() *tcell.EventKey {

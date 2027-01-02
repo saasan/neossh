@@ -51,6 +51,7 @@ type Config struct {
 	GitService         ports.GitService
 	CompanionService   ports.CompanionService
 	SetupMode          bool
+	StartInSearch      bool
 }
 
 type tui struct {
@@ -98,6 +99,7 @@ type tui struct {
 	agentStatusMu            sync.RWMutex
 	companionService         ports.CompanionService
 	setupMode                bool
+	startInSearch            bool
 }
 
 func NewTUI(logger *zap.SugaredLogger, ss ports.ServerService, version, commit string, cfg ...Config) App {
@@ -115,6 +117,7 @@ func NewTUI(logger *zap.SugaredLogger, ss ports.ServerService, version, commit s
 	var gitService ports.GitService
 	var companionService ports.CompanionService
 	var setupMode bool
+	var startInSearch bool
 	if len(cfg) > 0 {
 		exitOnDisconnect = cfg[0].ExitOnDisconnect
 		readonly = cfg[0].ReadOnly
@@ -130,6 +133,7 @@ func NewTUI(logger *zap.SugaredLogger, ss ports.ServerService, version, commit s
 		gitService = cfg[0].GitService
 		companionService = cfg[0].CompanionService
 		setupMode = cfg[0].SetupMode
+		startInSearch = cfg[0].StartInSearch
 	}
 
 	if companionService == nil && serverRepo != nil {
@@ -149,6 +153,7 @@ func NewTUI(logger *zap.SugaredLogger, ss ports.ServerService, version, commit s
 		gitService:               gitService,
 		companionService:         companionService,
 		setupMode:                setupMode,
+		startInSearch:            startInSearch,
 		version:                  version,
 		commit:                   commit,
 		readonly:                 readonly,
@@ -251,10 +256,7 @@ func (t *tui) Run() error {
 	t.buildLayout()
 	t.bindEvents()
 	t.loadInitialData()
-	t.app.SetRoot(t.root, true)
-	if t.shouldShowOnboarding() {
-		t.showOnboardingWizard()
-	}
+	t.showStartScreen()
 	t.logger.Infow("starting TUI application", "version", t.version, "commit", t.commit)
 	if err := t.app.Run(); err != nil {
 		t.logger.Errorw("application run error", "error", err)
@@ -262,6 +264,17 @@ func (t *tui) Run() error {
 	}
 	t.stopThemeWatcher()
 	return nil
+}
+
+func (t *tui) showStartScreen() {
+	t.app.SetRoot(t.root, true)
+	if t.shouldShowOnboarding() {
+		t.showOnboardingWizard()
+		return
+	}
+	if t.startInSearch {
+		t.handleSearchFocus()
+	}
 }
 
 func (t *tui) shouldShowOnboarding() bool {

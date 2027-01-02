@@ -840,11 +840,7 @@ func (t *tui) handleSearchNavigate(direction int) {
 		}
 
 		if direction > 0 {
-			if currentIdx < itemCount-1 {
-				t.serverList.SetCurrentItem(currentIdx + 1)
-			} else {
-				t.serverList.SetCurrentItem(0)
-			}
+			t.serverList.SelectFirstServer()
 		} else {
 			if currentIdx > 0 {
 				t.serverList.SetCurrentItem(currentIdx - 1)

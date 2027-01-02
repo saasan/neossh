@@ -62,6 +62,7 @@ var (
 	pingWatchFlag     bool
 	pingIntervalFlag  int
 	setupFlag         bool
+	searchFlag        bool
 
 	rootCmd = newRootCmd()
 )
@@ -79,6 +80,7 @@ type rootOptions struct {
 	isPingWatchSet  bool
 	pingIntervalSec int
 	isSetup         bool
+	startInSearch   bool
 }
 
 func parseRootOptions(cmd *cobra.Command, args []string) rootOptions {
@@ -147,6 +149,11 @@ func parseRootOptions(cmd *cobra.Command, args []string) rootOptions {
 		isSetup = true
 	}
 
+	startInSearch := searchFlag
+	if s, err := cmd.Flags().GetBool("search"); err == nil && s {
+		startInSearch = true
+	}
+
 	return rootOptions{
 		isReadonly:      isReadonly,
 		filter:          filter,
@@ -160,6 +167,7 @@ func parseRootOptions(cmd *cobra.Command, args []string) rootOptions {
 		isPingWatchSet:  isPingWatchSet,
 		pingIntervalSec: pingIntervalSec,
 		isSetup:         isSetup,
+		startInSearch:   startInSearch,
 	}
 }
 
@@ -274,6 +282,7 @@ func newRootCmd() *cobra.Command {
 				ServerRepo:         serverRepo,
 				GitService:         gitService,
 				SetupMode:          opts.isSetup,
+				StartInSearch:      opts.startInSearch,
 			})
 
 			return tui.Run()
@@ -297,6 +306,9 @@ func newRootCmd() *cobra.Command {
 	)
 	cmd.PersistentFlags().StringVarP(
 		&filterQuery, "filter", "f", "", "pre-filter server list by alias, hostname, or tag",
+	)
+	cmd.PersistentFlags().BoolVar(
+		&searchFlag, "search", false, "start with the search bar focused",
 	)
 	cmd.PersistentFlags().BoolVarP(
 		&connectDirectly, "connect", "c", false, "connect directly to matching server without launching full TUI picker",

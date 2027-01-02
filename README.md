@@ -32,6 +32,7 @@
 
 - ⌨️ **Keyboard-Driven TUI**: Intuitive, high-performance terminal interface with fuzzy search, panel switching (<kbd>0</kbd>–<kbd>3</kbd>), and instant navigation.
 - 🔍 **Advanced Filter Syntax**: Filter servers by `tag:`, `user:`, `host:`, `port:`, `status:`, and `group:` with negative exclusions (e.g. `-tag:staging`).
+- ⚡ **Start in Search**: Launch with `--search` to type a search term right away without triggering single-key shortcuts.
 - 📁 **Dual-Pane & External SFTP Manager**: Built-in WinSCP-style file manager (<kbd>Ctrl+F</kbd>) or launch external tools (<kbd>F</kbd>) like Yazi, Ranger, FileZilla, Cyberduck, and Dolphin.
 - 🔗 **Port Forwarding Assistant**: Interactive wizard (<kbd>f</kbd>) for Local (`-L`), Remote (`-R`), and Dynamic SOCKS5 (`-D`) tunnels with saved favorite profiles per host.
 - 📜 **SSH Certificates & Auto-Renewal**: Certificate validity status badges (`✓ Valid`, `⚠ Expiring soon`, `✗ Expired`) and automatic on-demand renewal before connecting (`step`, `vault`, `tsh`).
@@ -118,6 +119,9 @@ neossh --sftp web-prod
 
 # Launch pre-filtered view (useful for screen shares)
 neossh prod
+
+# Start with the search bar focused, ready to type
+neossh --search
 
 # Open in safe read-only viewer mode
 neossh -r

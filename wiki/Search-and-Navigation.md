@@ -4,6 +4,16 @@
 
 Press <kbd>/</kbd> or <kbd>0</kbd> to activate the search bar. Type to fuzzy search across server aliases, hostnames, IP addresses, usernames, and tags.
 
+Press <kbd>↓</kbd> to jump to the first matching server, or <kbd>Enter</kbd> / <kbd>Esc</kbd> to return to the server list.
+
+To type a search term right after launch, start neossh with the search bar focused:
+
+```bash
+neossh --search
+```
+
+Combined with a pre-filter (`neossh --search prod`), the search bar starts with the filter text so you can keep typing.
+
 ## Advanced Filter Syntax
 
 Combine structured filters with free-text search for precise results:

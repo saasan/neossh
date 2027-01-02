@@ -1192,3 +1192,26 @@ func TestRootCmd_SetupFlag(t *testing.T) {
 		t.Errorf("expected isSetup=true when --setup is passed")
 	}
 }
+
+func TestRootCmd_SearchFlag(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+		want bool
+	}{
+		{name: "off by default", args: nil, want: false},
+		{name: "on when passed", args: []string{"--search"}, want: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := newRootCmd()
+			if err := cmd.ParseFlags(tt.args); err != nil {
+				t.Fatalf("failed to parse %v: %v", tt.args, err)
+			}
+			if got := parseRootOptions(cmd, nil).startInSearch; got != tt.want {
+				t.Errorf("startInSearch = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

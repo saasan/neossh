@@ -15,6 +15,7 @@ neossh [command] [flags]
 |---|:---:|---|:---:|
 | `[filter]` | | Optional positional argument to pre-filter server list | `""` |
 | `--filter <pattern>` | `-f` | Pre-filter server list by alias, hostname, or tag | `""` |
+| `--search` | | Start with the search bar focused | `false` |
 | `--connect` | `-c` | Connect directly to matching server without launching full TUI picker | `false` |
 | `--setup` | | Launch interactive companion tools setup wizard (`chezmoi`, `yazi`, `ssh-copy-id`) | `false` |
 | `--import-known-hosts` | | Import newly discovered hosts from `known_hosts` into SSH config | `false` |
