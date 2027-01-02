@@ -479,10 +479,10 @@ func (m *SFTPManager) setTransferDone() {
 	m.transferMu.Unlock()
 }
 
+// showStatus must be called on the UI goroutine. It must not use QueueUpdateDraw,
+// which waits for the UI goroutine and would therefore deadlock.
 func (m *SFTPManager) showStatus(msg string, color string) {
-	m.app.QueueUpdateDraw(func() {
-		m.statusText.SetText(fmt.Sprintf("[%s]%s[-]", color, msg))
-	})
+	m.statusText.SetText(fmt.Sprintf("[%s]%s[-]", color, msg))
 }
 
 func (m *SFTPManager) close() {
